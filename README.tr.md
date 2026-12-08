@@ -139,3 +139,7 @@ Hata bildirimleri, özellik önerileri ve pull request'ler kabul edilir. Büyük
 Bu proje **MIT Lisansı** ile dağıtılır. Ayrıntılar için [LICENSE](https://github.com/softbreak/Softbreak.NuGetLicenseRadar/blob/main/LICENSE) dosyasına bakın.
 
 MIT lisansı **bu araca** aittir; taranan üçüncü taraf NuGet paketlerine herhangi bir lisans hakkı sağlamaz.
+
+## Bağımlılık dosyası keşfi (geliştirme dalı)
+
+Merkezi artifacts veya en yakın depo/derleme kapsamındaki özel çıktı dizinlerinde bulunan assets dosyaları, `project.restore.projectPath` alanındaki mutlak proje yolu ile eşleştirilir. Birden fazla eşleşme reddedilir; proje içindeki lock dosyası önceliklidir. MSBuild değerlendirmesi, restore veya build yapılmaz. Kapsam dışındaki, hariç tutulan dizinlerdeki veya sembolik bağlantılardaki çıktılar otomatik keşfedilmez; uygun olduğunda assets dosyasını doğrudan hedefleyin.
