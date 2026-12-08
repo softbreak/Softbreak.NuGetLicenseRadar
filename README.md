@@ -141,3 +141,7 @@ Bug reports, feature requests, and pull requests are welcome. Please [open an is
 Distributed under the **MIT License**. See [LICENSE](https://github.com/softbreak/Softbreak.NuGetLicenseRadar/blob/main/LICENSE) for details.
 
 The MIT license applies to **this tool**, not to the third-party NuGet packages it scans.
+
+## Dependency assets discovery (development branch)
+
+Restored assets in centralized artifacts or custom directories within the nearest repository/build scope are matched by absolute `project.restore.projectPath`. Multiple matches fail closed; project-local lock files retain precedence. No MSBuild evaluation, restore or build is performed. Outputs outside the search scope, excluded directories or symbolic links are not automatically discovered; scan an explicit assets file when appropriate.
