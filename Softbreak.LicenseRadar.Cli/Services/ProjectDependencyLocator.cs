@@ -67,7 +67,7 @@ public sealed class ProjectDependencyLocator
         );
     }
 
-    private static DiscoveryResult DiscoverFromFile(string filePath)
+    private static DiscoveryResult DiscoverFromFile(string filePath, ProjectAssetsIndex? index = null)
     {
         string fileName = Path.GetFileName(filePath);
 
@@ -104,8 +104,8 @@ public sealed class ProjectDependencyLocator
                 );
             }
 
-            string assetsPath = Path.Combine(projDir, "obj", "project.assets.json");
-            if (File.Exists(assetsPath))
+            string? assetsPath = (index ?? new ProjectAssetsIndex(ProjectAssetsIndex.FindScope(projDir))).Resolve(filePath);
+            if (assetsPath is not null)
             {
                 return new DiscoveryResult(
                     [new DiscoveredProject(projName, filePath, assetsPath, DependencySourceKind.ProjectAssets)],
@@ -144,6 +144,7 @@ public sealed class ProjectDependencyLocator
                 return new DiscoveryResult([], [], L.Format("Locator.EmptySolution", path));
             var discovered = new List<DiscoveredProject>();
             var missing = new List<string>();
+            var index = new ProjectAssetsIndex(ProjectAssetsIndex.FindScope(Path.GetDirectoryName(path)!));
             foreach (string member in members)
             {
                 if (!File.Exists(member))
@@ -151,7 +152,7 @@ public sealed class ProjectDependencyLocator
                     missing.Add(member);
                     continue;
                 }
-                var result = DiscoverFromFile(member);
+                var result = DiscoverFromFile(member, index);
                 if (result.IsSuccess) discovered.AddRange(result.Projects);
                 else missing.Add(member);
             }
@@ -175,6 +176,7 @@ public sealed class ProjectDependencyLocator
             var discovered = new List<DiscoveredProject>();
             var unrestored = new List<string>();
             var unrestoredPaths = new List<string>();
+            var index = new ProjectAssetsIndex(ProjectAssetsIndex.FindScope(directoryPath));
 
             foreach (string csproj in projectFiles)
             {
@@ -188,8 +190,8 @@ public sealed class ProjectDependencyLocator
                     continue;
                 }
 
-                string assetsPath = Path.Combine(projDir, "obj", "project.assets.json");
-                if (File.Exists(assetsPath))
+                string? assetsPath = index.Resolve(csproj);
+                if (assetsPath is not null)
                 {
                     discovered.Add(new DiscoveredProject(projName, csproj, assetsPath, DependencySourceKind.ProjectAssets));
                     continue;
